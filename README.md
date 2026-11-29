@@ -48,3 +48,21 @@ O workflow `.github/workflows/build-apk.yml` também gera o APK a cada push (aba
 
 > O APK é assinado com uma chave de debug. Se for compilar em outra máquina, desinstale a versão
 > anterior antes de instalar a nova (assinaturas diferentes).
+
+---
+
+# Jogo da Velha (pixel art)
+
+App separado neste mesmo repositório (módulo `game/`), todo desenhado em pixel art.
+
+![Telas do jogo](docs/jogo-da-velha.png)
+
+- **Instalar:** [`release/JogoDaVelha.apk`](release/JogoDaVelha.apk)
+- **Menu:** *VS Computador* ou *2 Jogadores* (no mesmo celular).
+- **10 níveis de dificuldade** contra o computador: Novato, Iniciante, Aprendiz, Casual, Médio,
+  Esperto, Hábil, Expert, Mestre e Invencível. Quanto maior o nível, menor a chance de o
+  computador errar; a partir do 3 ele nunca deixa passar uma vitória, a partir do 5 sempre bloqueia
+  a sua, e o nível 10 joga perfeito (impossível de vencer, no máximo "deu velha").
+- Placar de vitórias e empates; quem começa alterna a cada rodada. Voltar do Android volta ao menu.
+
+Compilar: `./gradlew :game:assembleRelease` (APK em `game/build/outputs/apk/release/`).

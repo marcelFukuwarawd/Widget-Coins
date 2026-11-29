@@ -24,13 +24,19 @@ public final class WidgetConfig {
     /** Tamanho do texto em sp; {@link #TEXT_AUTO} ajusta ao tamanho do widget. */
     public int textSize = TEXT_AUTO;
     /** Opacidade do fundo, 0 (totalmente transparente) a 100. */
-    public int bgOpacity = 0;
+    public int bgOpacity = 100;
+    /** "dark" ou "light". */
+    public String theme = "dark";
     public boolean showChange = true;
     public boolean showHeader = true;
     public String title = "Lista de Interesse";
     /** false: BRL/USD (US$ por R$ 1). true: USD/BRL (R$ por US$ 1). */
     public boolean fxInverted = false;
     private static final int VERSION = 2;
+
+    public boolean isLight() {
+        return "light".equals(theme);
+    }
 
     public static List<Coin> defaultCoins() {
         List<Coin> list = new ArrayList<>();
@@ -59,6 +65,7 @@ public final class WidgetConfig {
             cfg.currency = o.optString("currency", "usd");
             cfg.textSize = o.optInt("textSize", TEXT_AUTO);
             cfg.bgOpacity = o.optInt("bgOpacity", 0);
+            cfg.theme = o.optString("theme", "dark");
             cfg.showChange = o.optBoolean("showChange", true);
             cfg.showHeader = o.optBoolean("showHeader", true);
             cfg.title = o.optString("title", cfg.title);
@@ -89,6 +96,7 @@ public final class WidgetConfig {
             o.put("currency", currency);
             o.put("textSize", textSize);
             o.put("bgOpacity", bgOpacity);
+            o.put("theme", theme);
             o.put("showChange", showChange);
             o.put("showHeader", showHeader);
             o.put("title", title);

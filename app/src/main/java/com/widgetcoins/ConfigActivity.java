@@ -178,6 +178,18 @@ public class ConfigActivity extends Activity {
 
         // --- Transparência
         root.addView(section("Fundo"));
+        android.widget.RadioGroup themeGroup = new android.widget.RadioGroup(this);
+        themeGroup.setOrientation(LinearLayout.HORIZONTAL);
+        android.widget.RadioButton dark = new android.widget.RadioButton(this);
+        dark.setText("Escuro");
+        dark.setId(View.generateViewId());
+        android.widget.RadioButton light = new android.widget.RadioButton(this);
+        light.setText("Claro");
+        light.setId(View.generateViewId());
+        themeGroup.addView(dark);
+        themeGroup.addView(light);
+        themeGroup.check(cfg.isLight() ? light.getId() : dark.getId());
+        root.addView(themeGroup);
         TextView bgLabel = text("", 14, false);
         root.addView(bgLabel);
         SeekBar bg = new SeekBar(this);
@@ -185,7 +197,7 @@ public class ConfigActivity extends Activity {
         bg.setProgress(cfg.bgOpacity);
         root.addView(bg);
         Runnable updBg = () -> bgLabel.setText(bg.getProgress() == 0
-                ? "Totalmente transparente" : "Opacidade " + bg.getProgress() + "%");
+                ? "Opacidade 0% (totalmente transparente)" : "Opacidade " + bg.getProgress() + "%");
         updBg.run();
         bg.setOnSeekBarChangeListener(new SimpleSeek(updBg));
 
@@ -219,6 +231,7 @@ public class ConfigActivity extends Activity {
             cfg.currency = CURRENCIES[spinner.getSelectedItemPosition()];
             cfg.textSize = auto.isChecked() ? WidgetConfig.TEXT_AUTO : size.getProgress() + 8;
             cfg.bgOpacity = bg.getProgress();
+            cfg.theme = light.isChecked() ? "light" : "dark";
             cfg.showChange = change.isChecked();
             cfg.showHeader = footer.isChecked();
             cfg.title = titleField.getText().toString().trim();

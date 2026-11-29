@@ -22,7 +22,8 @@ Widget Android **transparente e sem bordas** que mostra cotações de criptomoed
 Nas opções você pode:
 - **Adicionar moedas** (atalhos para as populares ou busca por qualquer moeda da CoinGecko), remover e reordenar;
 - Escolher **tamanho do texto** (automático, que acompanha o redimensionamento, ou fixo de 8 a 40 sp);
-- Ajustar a **opacidade do fundo** (0% = totalmente transparente);
+- Escolher o **fundo escuro ou claro** (cartão com cantos arredondados) e a **opacidade** do fundo
+  (0% = totalmente transparente; com fundo escuro abaixo de 60% o texto ganha sombra para ler sobre o papel de parede);
 - Trocar a cotação das criptos (USD, BRL, EUR, GBP, JPY, BTC);
 - Câmbio real × dólar: por padrão **BRL/USD** (quantos dólares vale R$ 1); uma opção inverte
   para **USD/BRL** (quantos reais vale US$ 1). A linha pode ser removida/re-adicionada como qualquer moeda.

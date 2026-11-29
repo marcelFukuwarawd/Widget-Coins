@@ -20,4 +20,13 @@
     <style name="WidgetText.Muted">
         <item name="android:textColor">#FFB4BCCB</item>
     </style>
+    <!-- Sem sombra: usado quando o fundo do widget é visível (mais limpo, como na referência). -->
+    <style name="WidgetTextPlain">
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="WidgetTextPlain.Muted">
+        <item name="android:textColor">#FF7A8399</item>
+    </style>
 </resources>

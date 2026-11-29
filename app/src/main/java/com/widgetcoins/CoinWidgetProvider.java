@@ -31,8 +31,35 @@ public class CoinWidgetProvider extends AppWidgetProvider {
     /** Atualização automática a cada 5 minutos. */
     private static final long REFRESH_INTERVAL = 5 * 60 * 1000L;
 
-    private static final int GREEN = 0xFF2FD3A1;
-    private static final int RED = 0xFFFF5C6C;
+    /** Cores do tema escuro/claro (seguindo a imagem de referência). */
+    private static final class Palette {
+        final int background, text, muted, divider, icon, up, down;
+        /** Sombra no texto só quando o fundo é quase transparente, para ler sobre o papel de parede. */
+        final boolean shadow;
+
+        Palette(WidgetConfig cfg) {
+            if (cfg.isLight()) {
+                background = 0xFFFFFFFF;
+                text = 0xFF14161C;
+                muted = 0xFF6B7385;
+                divider = 0xFFE3E6EC;
+                icon = 0xFF6B7385;
+                up = 0xFF10A37A;
+                down = 0xFFE5484D;
+                shadow = false;
+            } else {
+                background = 0xFF1A1C23;
+                text = 0xFFFFFFFF;
+                boolean see = cfg.bgOpacity < 60;
+                muted = see ? 0xFFC2C8D4 : 0xFF7A8399;
+                divider = see ? 0x40FFFFFF : 0xFF2C2F38;
+                icon = see ? 0xFFE6E9EF : 0xFFB0B6C3;
+                up = 0xFF2FD3A1;
+                down = 0xFFFF5C6C;
+                shadow = see;
+            }
+        }
+    }
 
     private static volatile boolean refreshing = false;
 
@@ -157,10 +184,18 @@ public class CoinWidgetProvider extends AppWidgetProvider {
     /** Monta o RemoteViews do widget a partir da configuração e do cache de preços. */
     public static void render(Context context, AppWidgetManager manager, int widgetId) {
         WidgetConfig cfg = WidgetConfig.load(context, widgetId);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_coins);
+        Palette pal = new Palette(cfg);
+        RemoteViews views = new RemoteViews(context.getPackageName(),
+                pal.shadow ? R.layout.widget_coins : R.layout.widget_coins_plain);
 
-        int alpha = Math.round(cfg.bgOpacity * 255 / 100f);
-        views.setInt(R.id.root, "setBackgroundColor", Color.argb(alpha, 0, 0, 0));
+        // Fundo: cartão arredondado na cor do tema, com a opacidade escolhida.
+        views.setInt(R.id.bg, "setColorFilter", pal.background);
+        views.setInt(R.id.bg, "setImageAlpha", Math.round(cfg.bgOpacity * 255 / 100f));
+        views.setTextColor(R.id.title, pal.text);
+        views.setTextColor(R.id.updated, pal.muted);
+        views.setInt(R.id.header_divider, "setBackgroundColor", pal.divider);
+        views.setInt(R.id.settings, "setColorFilter", pal.icon);
+        views.setInt(R.id.refresh, "setColorFilter", pal.icon);
 
         float s = cfg.textSize == WidgetConfig.TEXT_AUTO
                 ? autoTextSize(manager.getAppWidgetOptions(widgetId), cfg)
@@ -172,10 +207,10 @@ public class CoinWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.header_divider, headerVis);
         views.setTextViewText(R.id.title, cfg.title);
         views.setViewVisibility(R.id.title, cfg.title.isEmpty() ? View.GONE : View.VISIBLE);
-        views.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, Math.max(14, s * 1.05f));
+        views.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, Math.max(14, s * 1.15f));
         views.setTextViewText(R.id.updated, updatedLabel(context));
         views.setTextViewTextSize(R.id.updated, TypedValue.COMPLEX_UNIT_SP, Math.max(10, s * 0.72f));
-        views.setInt(R.id.refresh, "setImageAlpha", refreshing ? 90 : 230);
+        views.setInt(R.id.refresh, "setImageAlpha", refreshing ? 90 : 255);
 
         // --- Linhas
         views.removeAllViews(R.id.rows);
@@ -183,7 +218,12 @@ public class CoinWidgetProvider extends AppWidgetProvider {
         List<Coin> coins = cfg.coins;
         for (int i = 0; i < coins.size(); i++) {
             Coin coin = coins.get(i);
-            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
+            RemoteViews row = new RemoteViews(context.getPackageName(),
+                    pal.shadow ? R.layout.widget_row : R.layout.widget_row_plain);
+            row.setTextColor(R.id.symbol, pal.text);
+            row.setTextColor(R.id.price, pal.text);
+            row.setTextColor(R.id.name, pal.muted);
+            row.setInt(R.id.divider, "setBackgroundColor", pal.divider);
             row.setImageViewBitmap(R.id.icon, CoinIcons.get(context, coin));
             double[] p;
             String priceText;
@@ -209,7 +249,7 @@ public class CoinWidgetProvider extends AppWidgetProvider {
                 row.setViewVisibility(R.id.change, View.VISIBLE);
                 row.setTextViewText(R.id.change, String.format(Locale.getDefault(), "%s %.2f%%",
                         ch >= 0 ? "▲" : "▼", Math.abs(ch)));
-                row.setTextColor(R.id.change, ch >= 0 ? GREEN : RED);
+                row.setTextColor(R.id.change, ch >= 0 ? pal.up : pal.down);
             } else {
                 row.setViewVisibility(R.id.change, View.GONE);
             }
@@ -219,7 +259,7 @@ public class CoinWidgetProvider extends AppWidgetProvider {
             row.setTextViewTextSize(R.id.price, TypedValue.COMPLEX_UNIT_SP, s * 1.25f); // preço maior
             row.setTextViewTextSize(R.id.change, TypedValue.COMPLEX_UNIT_SP, s * 0.9f);
             if (Build.VERSION.SDK_INT >= 31) {
-                float icon = s * 2.3f;
+                float icon = s * 1.75f; // ícone menor, proporcional ao texto
                 row.setViewLayoutWidth(R.id.icon, icon, TypedValue.COMPLEX_UNIT_DIP);
                 row.setViewLayoutHeight(R.id.icon, icon, TypedValue.COMPLEX_UNIT_DIP);
             }
